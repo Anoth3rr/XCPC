@@ -1,6 +1,6 @@
 template <typename T> struct Flow {
     const int n;
-    const T inf = numeric_limits<T>::max();
+    static constexpr T inf = numeric_limits<T>::max();
     struct Edge {
         int to;
         T w;

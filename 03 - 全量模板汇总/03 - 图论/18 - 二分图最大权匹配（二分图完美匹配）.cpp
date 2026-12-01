@@ -1,4 +1,5 @@
 struct MaxCostMatch {
+    static constexpr int inf = 1E18;
     vector<int> ansl, ansr, pre;
     vector<int> lx, ly;
     vector<vector<int>> ver;
@@ -9,7 +10,7 @@ struct MaxCostMatch {
         ansl.resize(n + 1, -1);
         ansr.resize(n + 1, -1);
         lx.resize(n + 1);
-        ly.resize(n + 1, -1E18);
+        ly.resize(n + 1, -inf);
         pre.resize(n + 1);
     }
     void add(int x, int y, int w) {
@@ -17,7 +18,7 @@ struct MaxCostMatch {
     }
     void bfs(int x) {
         vector<bool> visl(n + 1), visr(n + 1);
-        vector<int> slack(n + 1, 1E18);
+        vector<int> slack(n + 1, inf);
         queue<int> q;
         function<bool(int)> check = [&](int x) {
             visr[x] = 1;
@@ -48,7 +49,7 @@ struct MaxCostMatch {
                     }
                 }
             }
-            int val = 1E18;
+            int val = inf;
             for (int i = 1; i <= n; ++i) {
                 if (!visr[i]) {
                     val = min(val, slack[i]);

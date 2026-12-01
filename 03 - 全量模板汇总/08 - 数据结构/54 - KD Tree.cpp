@@ -17,7 +17,7 @@ struct KDT {
     }
     void apply(int p, int son) {
         if (son) {
-            for (int i = 0; i < K; i++) {
+            for (int i = 0; i < K; ++i) {
                 tr[p].mn[i] = min(tr[p].mn[i], tr[son].mn[i]);
                 tr[p].mx[i] = max(tr[p].mx[i], tr[son].mx[i]);
             }
@@ -25,7 +25,7 @@ struct KDT {
         }
     }
     void maintain(int p) {
-        for (int i = 0; i < K; i++) {
+        for (int i = 0; i < K; ++i) {
             tr[p].mn[i] = tr[p].info[i];
             tr[p].mx[i] = tr[p].info[i];
         }
@@ -36,15 +36,15 @@ struct KDT {
     int build(int l, int r) {
         if (l > r) return 0;
         vector<double> avg(K);
-        for (int i = 0; i < K; i++) {
-            for (int j = l; j <= r; j++) {
+        for (int i = 0; i < K; ++i) {
+            for (int j = l; j <= r; ++j) {
                 avg[i] += tr[id[j]].info[i];
             }
             avg[i] /= (r - l + 1);
         }
         vector<double> var(K);
-        for (int i = 0; i < K; i++) {
-            for (int j = l; j <= r; j++) {
+        for (int i = 0; i < K; ++i) {
+            for (int j = l; j <= r; ++j) {
                 var[i] += (tr[id[j]].info[i] - avg[i]) * (tr[id[j]].info[i] - avg[i]);
             }
         }
@@ -86,13 +86,13 @@ struct KDT {
     }
     void insert(vector<int> &a) {
         cur++;
-        for (int i = 0; i < K; i++) {
+        for (int i = 0; i < K; ++i) {
             tr[cur].info[i] = a[i];
         }
         insert(rt, cur);
     }
     bool out(int p, vector<int> &a) {
-        for (int i = 0; i < K; i++) {
+        for (int i = 0; i < K; ++i) {
             if (a[i] < tr[p].mn[i]) {
                 return true;
             }
@@ -100,7 +100,7 @@ struct KDT {
         return false;
     }
     bool in(int p, vector<int> &a) {
-        for (int i = 0; i < K; i++) {
+        for (int i = 0; i < K; ++i) {
             if (a[i] < tr[p].info[i]) {
                 return false;
             }
@@ -108,7 +108,7 @@ struct KDT {
         return true;
     }
     bool all(int p, vector<int> &a) {
-        for (int i = 0; i < K; i++) {
+        for (int i = 0; i < K; ++i) {
             if (a[i] < tr[p].mx[i]) {
                 return false;
             }

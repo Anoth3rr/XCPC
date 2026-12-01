@@ -2,13 +2,13 @@ signed main() {
     int n, q;
     cin >> n >> q;
     vector<int> w(n + 1);
-    for (int i = 1; i <= n; i++) {
+    for (int i = 1; i <= n; ++i) {
         cin >> w[i];
     }
 
     vector<array<int, 4>> query = {{}}; // {左区间, 右区间, 累计修改次数, 下标}
     vector<array<int, 2>> modify = {{}}; // {修改的值, 修改的元素下标}
-    for (int i = 1; i <= q; i++) {
+    for (int i = 1; i <= q; ++i) {
         char op;
         cin >> op;
         if (op == 'Q') {
@@ -24,7 +24,7 @@ signed main() {
 
     int Knum = 2154; // 计算块长
     vector<int> K(n + 1);
-    for (int i = 1; i <= n; i++) { // 固定块长
+    for (int i = 1; i <= n; ++i) { // 固定块长
         K[i] = (i - 1) / Knum + 1;
     }
     sort(query.begin() + 1, query.end(), [&](auto x, auto y) {
@@ -36,7 +36,7 @@ signed main() {
     int l = 1, r = 0, val = 0;
     int t = 0; // 累计修改次数
     vector<int> ans(query.size());
-    for (int i = 1; i < query.size(); i++) {
+    for (int i = 1; i < query.size(); ++i) {
         auto [ql, qr, qt, id] = query[i];
         auto add = [&](int x) -> void {};
         auto del = [&](int x) -> void {};
@@ -49,7 +49,7 @@ signed main() {
         while (t > qt) time(t--, ql, qr);
         ans[id] = val;
     }
-    for (int i = 1; i < ans.size(); i++) {
+    for (int i = 1; i < ans.size(); ++i) {
         cout << ans[i] << endl;
     }
 }

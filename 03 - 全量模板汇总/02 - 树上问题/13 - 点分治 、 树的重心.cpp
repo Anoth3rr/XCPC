@@ -1,4 +1,5 @@
-int root = 0, MaxTree = 1e18; //分别代表重心下标、最大子树大小
+constexpr int inf = 1LL << 60;
+int root = 0, MaxTree = inf; //分别代表重心下标、最大子树大小
 vector<int> vis(n + 1), siz(n + 1);
 auto get = [&](auto self, int x, int fa, int n) -> void { // 获取树的重心
     siz[x] = 1;
@@ -48,7 +49,7 @@ auto dfz = [&](auto self, int x, int fa) -> void { // 点分治
     clac(x);
     for (auto [y, w] : ver[x]) {
         if (y == fa || vis[y]) continue;
-        MaxTree = 1e18;
+        MaxTree = inf;
         get(get, y, x, siz[y]);
         self(self, root, x);
     }

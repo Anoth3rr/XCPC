@@ -1,11 +1,12 @@
 struct DAG {
+    static constexpr int inf = 1E18;
     int n;
     vector<vector<pair<int, int>>> ver;
     vector<int> deg, dis;
     DAG(int n) : n(n) {
         ver.resize(n + 1);
         deg.resize(n + 1);
-        dis.assign(n + 1, -1E18);
+        dis.assign(n + 1, -inf);
     }
     void add(int x, int y, int w) {
         ver[x].push_back({y, w});
@@ -23,7 +24,7 @@ struct DAG {
             int x = q.front();
             q.pop();
             for (auto [y, w] : ver[x]) {
-                dis[y] = max(dis[y], dis[x] + w);
+                if (dis[x] != -inf) dis[y] = max(dis[y], dis[x] + w);
                 --deg[y];
                 if (deg[y] == 0) {
                     q.push(y);

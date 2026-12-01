@@ -1,70 +1,50 @@
-void reset() { // struct需要额外封装退流
-    for (int i = 0; i < ver.size(); i += 2) {
-        ver[i].w += ver[i ^ 1].w;
-        ver[i ^ 1].w = 0;
-    }
-}
+struct GHTree {
+    int n;
+    Flow<int> flow;
+    vector<vector<pii>> g;
+    vector<vector<int>> ans;
 
-signed main() { // Gomory-Hu Tree
-    int n, m;
-    cin >> n >> m;
-    
-    Flow<int> flow(n);
-    for (int i = 1; i <= m; i++) {
-        int u, v, w;
-        cin >> u >> v >> w;
+    GHTree(int n) : n(n), flow(n) {}
+    void add(int u, int v, int w) {
         flow.add(u, v, w);
         flow.add(v, u, w);
     }
-    
-    vector<int> vis(n + 1), fa(n + 1);
-    vector ans(n + 1, vector<int>(n + 1, 1E9)); // N^2 枚举出全部答案
-    vector<vector<pair<int, int>>> adj(n + 1);
-    for (int i = 1; i <= n; i++) { // 分治 n 轮
-        int s = 0; // 本质是在树上随机选点、跑最小割后连边
-        for (; s <= n; s++) {
-            if (fa[s] != s) break;
+    void build() {
+        vector<int> fa(n + 1, 1), cut(n + 1);
+        fa[1] = 0;
+        for (int s = 2; s <= n; s++) {
+            for (int i = 0; i < flow.ver.size(); i += 2) {
+                flow.ver[i].w += flow.ver[i ^ 1].w;
+                flow.ver[i ^ 1].w = 0;
+            }
+            int t = fa[s], w = flow.work(s, t);
+            auto &d = flow.d; // 最后一轮失败 BFS：d[u] != -1 表示残量可达
+            cut[s] = w;
+            for (int u = s + 1; u <= n; u++) {
+                if (fa[u] == t && d[u] != -1) fa[u] = s;
+            }
+            if (fa[t] && d[fa[t]] != -1) {
+                fa[s] = fa[t], fa[t] = s;
+                cut[s] = cut[t], cut[t] = w;
+            }
         }
-        int t = fa[s];
-        
-        int ans = flow.work(s, t); // 残留网络将点集分为两组，分治
-        adj[s].push_back({t, ans});
-        adj[t].push_back({s, ans});
-        
-        vis.assign(n + 1, 0);
-        auto dfs = [&](auto dfs, int u) -> void {
-            vis[u] = 1;
-            for (auto it : flow.h[u]) {
-                auto [v, c] = flow.ver[it];
-                if (c && !vis[v]) {
-                    dfs(dfs, v);
+
+        g.assign(n + 1, {});
+        for (int u = 2; u <= n; u++) {
+            g[u].push_back({fa[u], cut[u]});
+            g[fa[u]].push_back({u, cut[u]});
+        }
+        ans.assign(n + 1, vector<int>(n + 1));
+        for (int s = 1; s <= n; s++) {
+            auto dfs = [&](auto &&self, int u, int fa, int w) -> void {
+                ans[s][u] = w;
+                for (auto [v, c] : g[u]) {
+                    if (v != fa) self(self, v, u, min(w, c));
                 }
-            }
-        };
-        dfs(dfs, s);
-        for (int j = 0; j <= n; j++) {
-            if (vis[j] && fa[j] == t) {
-                fa[j] = s;
-            }
+            };
+            dfs(dfs, s, 0, flow.inf);
+            ans[s][s] = 0;
         }
     }
-    
-    for (int i = 0; i <= n; i++) {
-        auto dfs = [&](auto dfs, int u, int fa, int c) -> void {
-            ans[i][u] = c;
-            for (auto [v, w] : adj[u]) {
-                if (v == fa) continue;
-                dfs(dfs, v, u, min(c, w));
-            }
-        };
-        dfs(dfs, i, -1, 1E9);
-    }
-    
-    int q;
-    cin >> q;
-    while (q--) {
-        int u, v;
-        cin >> u >> v;
-        cout << ans[u][v] << "\n"; // 预处理答数组
-    }
-}
+    int ask(int u, int v) const { return ans[u][v]; }
+};

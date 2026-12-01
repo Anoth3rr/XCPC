@@ -5,12 +5,6 @@ using namespace std;
 #define pii array<int, 2>
 #define endl "\n"
 
-#ifdef LOCAL_JUDGE
-    #include "debug.hpp"
-#else
-    #define _(...) true
-#endif
-
 void solve() {
     
 }

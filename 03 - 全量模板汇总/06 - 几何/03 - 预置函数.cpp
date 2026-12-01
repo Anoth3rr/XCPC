@@ -1,7 +1,7 @@
 using ld = long double;
 const ld PI = acos(-1);
 const ld EPS = 1e-7;
-const ld INF = numeric_limits<ld>::max();
+constexpr ld inf = numeric_limits<ld>::max();
 #define cc(x) cout << fixed << setprecision(x);
 
 ld fgcd(ld x, ld y) { // 实数域gcd

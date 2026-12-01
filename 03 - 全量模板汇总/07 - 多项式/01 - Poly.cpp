@@ -223,18 +223,25 @@ template <int G = 3> struct Poly {
         return r;
     }
     static vector<Z> sqrt(const vector<Z> &a, int n) {
-        assert(n >= 0);
-        if (!n) return {};
-        assert(!a.empty() && a[0] == Z(1));
-        vector<Z> b{Z(1)};
+        vector<Z> f = trunc(a, n), r(n);
+        int p = 0;
+        while (p < n && f[p] == Z(0)) p++;
+        if (p == n) return r;
+        if (p & 1) return {};
+        int x = mysqrt(f[p].val(), Z::getMod());
+        if (x < 0) return {};
+        int m = n - p;
+        f.erase(f.begin(), f.begin() + p);
+        vector<Z> b{Z(x)};
         Z half = Z(2).inv();
-        for (int k = 2; k < n * 2; k *= 2) {
-            int m = min(k, n);
-            auto c = trunc(mul(trunc(a, m), inv(b, m)), m);
-            b.resize(m);
-            for (int i = 0; i < m; i++) b[i] = (b[i] + c[i]) * half;
+        for (int k = 2; k < 2 * m; k *= 2) {
+            int len = min(k, m);
+            auto c = trunc(mul(trunc(f, len), inv(b, len)), len);
+            b.resize(len);
+            for (int i = 0; i < len; i++) b[i] = (b[i] + c[i]) * half;
         }
-        return trunc(b, n);
+        for (int i = 0; i < m; i++) r[i + p / 2] = b[i];
+        return r;
     }
 };
 

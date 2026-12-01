@@ -1,11 +1,11 @@
-struct V_DCC {
+struct VDCC {
     int n;
     vector<vector<int>> ver, col;
     vector<int> dfn, low, S;
     int now, cnt;
     vector<bool> point; // 记录是否为割点
 
-    V_DCC(int n) : n(n) {
+    VDCC(int n) : n(n) {
         ver.resize(n + 1);
         dfn.resize(n + 1);
         low.resize(n + 1);
@@ -15,7 +15,7 @@ struct V_DCC {
         cnt = now = 0;
     }
     void add(int x, int y) {
-        if (x == y) return; // 手动去除重边
+        if (x == y) return; // 忽略自环，支持重边
         ver[x].push_back(y);
         ver[y].push_back(x);
     }
@@ -54,19 +54,14 @@ struct V_DCC {
     }
     pair<int, vector<vector<int>>> rebuild() { // [新图的顶点数量, 新图]
         work();
-        vector<vector<int>> adj(cnt + 1);
+        vector<vector<int>> adj(n + cnt + 1);
         for (int i = 1; i <= cnt; i++) {
-            if (!col[i].size()) { // 注意，孤立点也是 V-DCC
-                continue;
-            }
             for (auto j : col[i]) {
-                if (point[j]) { // 如果 j 是割点
-                    adj[i].push_back(point[j]);
-                    adj[point[j]].push_back(i);
-                }
+                adj[n + i].push_back(j);
+                adj[j].push_back(n + i);
             }
         }
-        return {cnt, adj};
+        return {n + cnt, adj};
     }
     void work() {
         for (int i = 1; i <= n; ++i) { // 避免图不连通

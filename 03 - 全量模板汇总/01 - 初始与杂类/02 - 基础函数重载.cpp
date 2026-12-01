@@ -34,11 +34,11 @@ template <class T> T ceil(const T &a, const T &b) {
     if (r != 0 && ((r > 0) == (b > 0))) ++q;
     return q;
 }
-int mysqrt(int n) {
-    int ans = sqrt(n);
-    while ((ans + 1) * (ans + 1) <= n) ans++;
-    while (ans * ans > n) ans--;
-    return ans;
+template<class T> T mysqrt(T n) { // __int128 需要使用 sqrtl
+    T r = sqrt(n);
+    while (r + 1 <= n / (r + 1)) ++r;
+    while (r && r > n / r) --r;
+    return r;
 }
 template <typename T> bool In(T x, T a, T b) {
     return min(a, b) <= x && x <= max(a, b);

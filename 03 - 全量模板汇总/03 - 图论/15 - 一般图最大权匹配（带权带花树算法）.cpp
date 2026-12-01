@@ -1,7 +1,7 @@
 namespace Graph {
     const int N = 403 * 2; //两倍点数
     typedef int T; //权值大小
-    const T inf = numeric_limits<int>::max() >> 1;
+    constexpr T inf = numeric_limits<T>::max() >> 1;
     struct Q { int u, v; T w; } e[N][N];
     T lab[N];
     int n, m = 0, id, h, t, lk[N], sl[N], st[N], f[N], b[N][N], s[N], ed[N], q[N];

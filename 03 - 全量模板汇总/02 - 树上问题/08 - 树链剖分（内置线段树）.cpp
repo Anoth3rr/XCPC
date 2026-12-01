@@ -1,167 +1,122 @@
-struct Segt {
+struct HLD {
     struct node {
-        int l, r, w, lazy;
+        int l, r, sum, lazy;
     };
-    vector<int> w;
+    int n, idx = 0;
+    vector<vector<int>> g;
+    vector<int> fa, dep, siz, son, top, id;
     vector<node> t;
 
-    Segt() {}
-    #define GL (k << 1)
-    #define GR (k << 1 | 1)
+    HLD(int n) : n(n), g(n + 1), fa(n + 1), dep(n + 1), siz(n + 1),
+                 son(n + 1), top(n + 1), id(n + 1), t(4 * n + 5) {}
 
-    void init(vector<int> in) {
-        int n = in.size() - 1;
-        w.resize(n + 1);
-        for (int i = 1; i <= n; i++) {
-            w[i] = in[i];
-        }
-        t.resize(n * 4 + 1);
-        auto build = [&](auto self, int l, int r, int k = 1) {
-            if (l == r) {
-                t[k] = {l, r, w[l], 0}; // 如果有赋值为 0 的操作，则懒标记必须要 -1
-                return;
+    void add(int u, int v) {
+        g[u].push_back(v);
+        g[v].push_back(u);
+    }
+
+    void work(const vector<int> &a, int root = 1) {
+        idx = 0;
+        vector<int> b(n + 1);
+        auto dfs1 = [&](auto &&self, int u, int p) -> void {
+            fa[u] = p;
+            dep[u] = dep[p] + 1;
+            siz[u] = 1;
+            son[u] = 0;
+            for (int v : g[u]) {
+                if (v == p) continue;
+                self(self, v, u);
+                siz[u] += siz[v];
+                if (siz[v] > siz[son[u]]) son[u] = v;
             }
-            t[k] = {l, r};
-            int mid = (l + r) / 2;
-            self(self, l, mid, GL);
-            self(self, mid + 1, r, GR);
-            pushup(k);
         };
-        build(build, 1, n);
-    }
-    void pushdown(node &p, int lazy) { /* 【在此更新下递函数】 */
-        p.w += (p.r - p.l + 1) * lazy;
-        p.lazy += lazy;
-    }
-    void pushdown(int k) { // 不需要动
-        if (t[k].lazy == 0) return;
-        pushdown(t[GL], t[k].lazy);
-        pushdown(t[GR], t[k].lazy);
-        t[k].lazy = 0;
-    }
-    void pushup(int k) { // 不需要动
-        auto pushup = [&](node &p, node &l, node &r) { /* 【在此更新上传函数】 */
-            p.w = l.w + r.w;
+        auto dfs2 = [&](auto &&self, int u, int up) -> void {
+            top[u] = up;
+            id[u] = ++idx;
+            b[idx] = a[u];
+            if (son[u]) self(self, son[u], up);
+            for (int v : g[u]) {
+                if (v == fa[u] || v == son[u]) continue;
+                self(self, v, v);
+            }
         };
-        pushup(t[k], t[GL], t[GR]);
+        auto build = [&](auto &&self, int p, int l, int r) -> void {
+            t[p] = {l, r, 0, 0};
+            if (l == r) return t[p].sum = b[l], void();
+            int m = (l + r) >> 1;
+            self(self, p << 1, l, m);
+            self(self, p << 1 | 1, m + 1, r);
+            pull(p);
+        };
+        dfs1(dfs1, root, 0);
+        dfs2(dfs2, root, root);
+        build(build, 1, 1, n);
     }
-    void modify(int l, int r, int val, int k = 1) {
-        if (l <= t[k].l && t[k].r <= r) {
-            pushdown(t[k], val);
-            return;
-        }
-        pushdown(k);
-        int mid = (t[k].l + t[k].r) / 2;
-        if (l <= mid) modify(l, r, val, GL);
-        if (mid < r) modify(l, r, val, GR);
-        pushup(k);
+
+    void work(int root = 1) { work(vector<int>(n + 1), root); }
+
+    void pull(int p) { t[p].sum = t[p << 1].sum + t[p << 1 | 1].sum; }
+
+    void apply(int p, int x) {
+        t[p].sum += (t[p].r - t[p].l + 1) * x;
+        t[p].lazy += x;
     }
-    int ask(int l, int r, int k = 1) {
-        if (l <= t[k].l && t[k].r <= r) {
-            return t[k].w;
-        }
-        pushdown(k);
-        int mid = (t[k].l + t[k].r) / 2;
-        int ans = 0;
-        if (l <= mid) ans += ask(l, r, GL);
-        if (mid < r) ans += ask(l, r, GR);
+
+    void push(int p) {
+        if (!t[p].lazy) return;
+        apply(p << 1, t[p].lazy);
+        apply(p << 1 | 1, t[p].lazy);
+        t[p].lazy = 0;
+    }
+
+    void update(int l, int r, int x, int p = 1) {
+        if (l <= t[p].l && t[p].r <= r) return apply(p, x);
+        push(p);
+        int m = (t[p].l + t[p].r) >> 1;
+        if (l <= m) update(l, r, x, p << 1);
+        if (r > m) update(l, r, x, p << 1 | 1);
+        pull(p);
+    }
+
+    int query(int l, int r, int p = 1) {
+        if (l <= t[p].l && t[p].r <= r) return t[p].sum;
+        push(p);
+        int m = (t[p].l + t[p].r) >> 1, ans = 0;
+        if (l <= m) ans += query(l, r, p << 1);
+        if (r > m) ans += query(l, r, p << 1 | 1);
         return ans;
     }
-};
 
-struct HLD {
-    int n, idx;
-    vector<vector<int>> ver;
-    vector<int> siz, dep;
-    vector<int> top, son, parent;
-    vector<int> in, id, val;
-    Segt segt;
+    void modify(int u, int v, int x) { // 路径加
+        while (top[u] != top[v]) {
+            if (dep[top[u]] < dep[top[v]]) swap(u, v);
+            update(id[top[u]], id[u], x);
+            u = fa[top[u]];
+        }
+        if (dep[u] > dep[v]) swap(u, v);
+        update(id[u], id[v], x);
+    }
 
-    HLD(int n) {
-        this->n = n;
-        ver.resize(n + 1);
-        siz.resize(n + 1);
-        dep.resize(n + 1);
-
-        top.resize(n + 1);
-        son.resize(n + 1);
-        parent.resize(n + 1);
-
-        idx = 0;
-        in.resize(n + 1);
-        id.resize(n + 1);
-        val.resize(n + 1);
-    }
-    void add(int x, int y) { // 建立双向边
-        ver[x].push_back(y);
-        ver[y].push_back(x);
-    }
-    void dfs1(int x) {
-        siz[x] = 1;
-        dep[x] = dep[parent[x]] + 1;
-        for (auto y : ver[x]) {
-            if (y == parent[x]) continue;
-            parent[y] = x;
-            dfs1(y);
-            siz[x] += siz[y];
-            if (siz[y] > siz[son[x]]) {
-                son[x] = y;
-            }
-        }
-    }
-    void dfs2(int x, int up) {
-        id[x] = ++idx;
-        val[idx] = in[x]; // 建立编号
-        top[x] = up;
-        if (son[x]) dfs2(son[x], up);
-        for (auto y : ver[x]) {
-            if (y == parent[x] || y == son[x]) continue;
-            dfs2(y, y);
-        }
-    }
-    void modify(int l, int r, int val) { // 链上修改
-        while (top[l] != top[r]) {
-            if (dep[top[l]] < dep[top[r]]) {
-                swap(l, r);
-            }
-            segt.modify(id[top[l]], id[l], val);
-            l = parent[top[l]];
-        }
-        if (dep[l] > dep[r]) {
-            swap(l, r);
-        }
-        segt.modify(id[l], id[r], val);
-    }
-    void modify(int root, int val) { // 子树修改
-        segt.modify(id[root], id[root] + siz[root] - 1, val);
-    }
-    int ask(int l, int r) { // 链上查询
+    int ask(int u, int v) { // 路径和
         int ans = 0;
-        while (top[l] != top[r]) {
-            if (dep[top[l]] < dep[top[r]]) {
-                swap(l, r);
-            }
-            ans += segt.ask(id[top[l]], id[l]);
-            l = parent[top[l]];
+        while (top[u] != top[v]) {
+            if (dep[top[u]] < dep[top[v]]) swap(u, v);
+            ans += query(id[top[u]], id[u]);
+            u = fa[top[u]];
         }
-        if (dep[l] > dep[r]) {
-            swap(l, r);
-        }
-        return ans + segt.ask(id[l], id[r]);
+        if (dep[u] > dep[v]) swap(u, v);
+        return ans + query(id[u], id[v]);
     }
-    int ask(int root) { // 子树查询
-        return segt.ask(id[root], id[root] + siz[root] - 1);
-    }
-    void work(auto in, int root = 1) { // 在此初始化
-        assert(in.size() == n + 1);
-        this->in = in;
-        dfs1(root);
-        dfs2(root, root);
-        segt.init(val); // 建立线段树
-    }
-    void work(int root = 1) { // 在此初始化
-        dfs1(root);
-        dfs2(root, root);
-        segt.init(val); // 建立线段树
-    }
+
+    void modify(int u, int x) { update(id[u], id[u] + siz[u] - 1, x); }
+    int ask(int u) { return query(id[u], id[u] + siz[u] - 1); }
 };
+
+HLD tr(n);
+// tr.add(u, v); 添加树边
+tr.work(a, root);       // a 为点权；tr.work(root) 则全部初始化为 0
+
+tr.modify(u, v, x);     // u 到 v 的路径加 x
+tr.ask(u, v);           // 路径和
+tr.modify(u, x);        // u 的子树加 x
+tr.ask(u);              // 子树和

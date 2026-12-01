@@ -1,3 +1,4 @@
+constexpr int inf = 0x3f3f3f3f3f3f3f3f;
 signed main() {
     int n, m;
     cin >> n >> m;
@@ -12,12 +13,12 @@ signed main() {
         edge[y][x] += w;
     }
     
-    if (dsu.Poi(1) != n || m < n - 1) { // 图不联通
+    if (dsu.size(1) != n || m < n - 1) { // 图不联通
         cout << 0 << endl;
         return 0;
     }
     
-    int MinCut = INF, S = 1, T = 1; // 虚拟源汇点
+    int MinCut = inf, S = 1, T = 1; // 虚拟源汇点
     vector<int> bin(n + 1);
     auto contract = [&]() -> int { // 求解S到T的最小割，定义为 cut of phase
         vector<int> dis(n + 1), vis(n + 1);

@@ -4,8 +4,9 @@ struct SuffixArray {
     SuffixArray(const string &s) {
         n = s.length();
         sa.resize(n);
-        lc.resize(n - 1);
+        lc.resize(n ? n - 1 : 0);
         rk.resize(n);
+        if (!n) return;
         iota(sa.begin(), sa.end(), 0);
         sort(sa.begin(), sa.end(), [&](int a, int b) { return s[a] < s[b]; });
         rk[sa[0]] = 0;
@@ -38,8 +39,9 @@ struct SuffixArray {
             swap(rk, tmp);
             rk[sa[0]] = 0;
             for (int i = 1; i < n; ++i) {
-                rk[sa[i]] = rk[sa[i - 1]] + (tmp[sa[i - 1]] < tmp[sa[i]] || sa[i - 1] + k == n ||
-                                             tmp[sa[i - 1] + k] < tmp[sa[i] + k]);
+                rk[sa[i]] = rk[sa[i - 1]] + (tmp[sa[i - 1]] != tmp[sa[i]] ||
+                    (sa[i - 1] + k < n ? tmp[sa[i - 1] + k] : -1) !=
+                    (sa[i] + k < n ? tmp[sa[i] + k] : -1));
             }
             k *= 2;
         }

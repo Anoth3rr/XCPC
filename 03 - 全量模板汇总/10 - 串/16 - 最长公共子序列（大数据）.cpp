@@ -1,14 +1,14 @@
-const int INF = 0x7fffffff;
-int n, a[maxn], b[maxn], f[maxn], p[maxn];
-int main(){
+constexpr int N = 1E5 + 10, inf = 0x7fffffff;
+int n, a[N], b[N], f[N], p[N];
+signed main(){
     cin >> n;
     for (int i = 1; i <= n; i++){
-        scanf("%d", &a[i]);
+        cin >> a[i];
         p[a[i]] = i;  //将第二个序列中的元素映射到第一个中
     }
     for (int i = 1; i <= n; i++){
-        scanf("%d", &b[i]);
-        f[i] = INF;
+        cin >> b[i];
+        f[i] = inf;
     }
     int len = 0;
     f[0] = 0;

@@ -174,7 +174,7 @@ struct bigint {
         }
         for (int n = s.size(), i = n - 1; i >= pos; i -= base_digits) {
             int x = 0;
-            for (int j = max(pos, i - base_digits + 1); j <= i; j++) x = x * 10 + s[j] - '0';
+            for (int j = max(pos, i - base_digits + 1); j <= i; ++j) x = x * 10 + s[j] - '0';
             a.push_back(x);
         }
         trim();
@@ -206,7 +206,7 @@ struct bigint {
         vll c = karatsubaMultiply(a, b);
         bigint res;
         res.sign = sign * v.sign;
-        for (int i = 0, carry = 0; i < c.size(); i++) {
+        for (int i = 0, carry = 0; i < c.size(); ++i) {
             long long cur = c[i] + carry;
             res.a.push_back((int)(cur % 1000000));
             carry = (int)(cur / 1000000);
@@ -242,11 +242,11 @@ struct bigint {
     static vector<int> convert_base(const vector<int> &a, int old_digits, int new_digits) {
         vector<long long> p(max(old_digits, new_digits) + 1);
         p[0] = 1;
-        for (int i = 1; i < p.size(); i++) p[i] = p[i - 1] * 10;
+        for (int i = 1; i < p.size(); ++i) p[i] = p[i - 1] * 10;
         vector<int> res;
         long long cur = 0;
         int cur_digits = 0;
-        for (int i = 0; i < a.size(); i++) {
+        for (int i = 0; i < a.size(); ++i) {
             cur += a[i] * p[cur_digits];
             cur_digits += old_digits;
             while (cur_digits >= new_digits) {
@@ -263,8 +263,8 @@ struct bigint {
         int n = a.size();
         vll res(n + n);
         if (n <= 32) {
-            for (int i = 0; i < n; i++) {
-                for (int j = 0; j < n; j++) {
+            for (int i = 0; i < n; ++i) {
+                for (int j = 0; j < n; ++j) {
                     res[i + j] += a[i] * b[j];
                 }
             }
@@ -280,16 +280,16 @@ struct bigint {
         vll a1b1 = karatsubaMultiply(a1, b1);
         vll a2b2 = karatsubaMultiply(a2, b2);
 
-        for (int i = 0; i < k; i++) a2[i] += a1[i];
-        for (int i = 0; i < k; i++) b2[i] += b1[i];
+        for (int i = 0; i < k; ++i) a2[i] += a1[i];
+        for (int i = 0; i < k; ++i) b2[i] += b1[i];
 
         vll r = karatsubaMultiply(a2, b2);
-        for (int i = 0; i < a1b1.size(); i++) r[i] -= a1b1[i];
-        for (int i = 0; i < a2b2.size(); i++) r[i] -= a2b2[i];
+        for (int i = 0; i < a1b1.size(); ++i) r[i] -= a1b1[i];
+        for (int i = 0; i < a2b2.size(); ++i) r[i] -= a2b2[i];
 
-        for (int i = 0; i < r.size(); i++) res[i + k] += r[i];
-        for (int i = 0; i < a1b1.size(); i++) res[i] += a1b1[i];
-        for (int i = 0; i < a2b2.size(); i++) res[i + n] += a2b2[i];
+        for (int i = 0; i < r.size(); ++i) res[i + k] += r[i];
+        for (int i = 0; i < a1b1.size(); ++i) res[i] += a1b1[i];
+        for (int i = 0; i < a2b2.size(); ++i) res[i + n] += a2b2[i];
         return res;
     }
 

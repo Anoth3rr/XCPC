@@ -1,4 +1,4 @@
-template<class T = i64> struct Frac {
+template<class T = int> struct Frac {
     T x, y;
     Frac(T x = 0, T y = 1) : x(x), y(y) { reduce(); }
     static T ab(T v) { return v < 0 ? -v : v; }

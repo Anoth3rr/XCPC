@@ -1,17 +1,16 @@
-template <typename T> struct PushRelabel {
-    const int inf = 0x3f3f3f3f;
-    const T INF = 0x3f3f3f3f3f3f3f3f;
+struct PushRelabel {
+    static constexpr int inf = 0x3f3f3f3f3f3f3f3f;
     struct Edge {
         int to, cap, flow, anti;
         Edge(int v = 0, int w = 0, int id = 0) : to(v), cap(w), flow(0), anti(id) {}
     };
     vector<vector<Edge>> e; 
     vector<vector<int>> gap;
-    vector<T> ex; // 超额流
+    vector<int> ex; // 超额流
     vector<bool> ingap;
     vector<int> h;
     int n, gobalcnt, maxH = 0;
-    T maxflow = 0;
+    int maxflow = 0;
 
     PushRelabel(int n) : n(n), e(n + 1), ex(n + 1), gap(n + 1) {}
     void addedge(int u, int v, int w) {
@@ -83,12 +82,12 @@ template <typename T> struct PushRelabel {
             }
         }
     }
-    T work(int s, int t) {
+    int work(int s, int t) {
         init(t, 0);
         if (h[s] == inf) return maxflow;
         h[s] = n;
-        ex[s] = INF;
-        ex[t] = -INF;
+        ex[s] = inf;
+        ex[t] = -inf;
         for (auto k = e[s].begin(); k != e[s].end(); k++) {
             PushEdge(s, *k);
         }
@@ -105,8 +104,8 @@ template <typename T> struct PushRelabel {
                 init(t);
             }
         }
-        ex[s] -= INF;
-        ex[t] += INF;
+        ex[s] -= inf;
+        ex[t] += inf;
         return maxflow = ex[t];
     }
 };

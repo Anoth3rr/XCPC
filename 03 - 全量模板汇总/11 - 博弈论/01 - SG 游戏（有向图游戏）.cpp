@@ -1,27 +1,35 @@
-int n, m, a[N], num[N];
+int m, n;
+vector<int> step, memo, seen;
+int stamp = 0;
+
 int sg(int x) {
-    if (num[x] != -1) return num[x];
-    
-    unordered_set<int> S;
-    for (int i = 1; i <= m; ++ i) 
-        if(x >= a[i]) 
-            S.insert(sg(x - a[i]));
-    
-    for (int i = 0; ; ++ i)
-        if (S.count(i) == 0)
-            return num[x] = i;
+    if (memo[x] != -1) return memo[x];
+    int tag = ++stamp;
+    for (int d : step)
+        if (d <= x)
+            seen[sg(x - d)] = tag;
+    int g = 0;
+    while (g < (int)seen.size() && seen[g] == tag)
+        ++g;
+    return memo[x] = g;
 }
-void Solve() {
+
+void solve() {
     cin >> m;
-    for (int i = 1; i <= m; ++ i) cin >> a[i];
+    step.resize(m);
+    for (int &d : step) cin >> d;
     cin >> n;
-    
-    int ans = 0; memset(num, -1, sizeof num);
-    for (int i = 1; i <= n; ++ i) {
-        int x; cin >> x;
-        ans ^= sg(x);
+    vector<int> heap(n);
+    int V = 0;
+    for (int &x : heap) {
+        cin >> x;
+        V = std::max(V, x);
     }
-    
-    if (ans == 0) no;
-    else yes;
+    memo.assign(V + 1, -1);
+    seen.assign(m + 1, 0);
+    stamp = 0;
+    int sum = 0;
+    for (int x : heap)
+        sum ^= sg(x);
+    cout << (sum == 0 ? "no\n" : "yes\n");
 }
